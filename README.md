@@ -4,9 +4,13 @@ A personal [Copier](https://copier.readthedocs.io/) template for spinning up
 modern C++ projects that are ready for quick experiments but can grow into
 something real.
 
+**Repository:** <https://github.com/josuablejeru/cpp-template>
+
 ## What you get
 
 - **C++26** by default (selectable down to C++20), extensions off, standard forced
+- **C++ modules** toggle (`use_modules`) — the core library ships as a `.cppm`
+  module (default on C++20+) or a classic header library
 - **CMake-only** build with `FetchContent` dependencies pinned to exact commits
 - **Library + executable + tests** layout so logic never lives in `main()`
 - **GoogleTest** wired up with `gtest_discover_tests`
@@ -22,11 +26,14 @@ something real.
 ## Generate a project
 
 ```sh
-# From a local checkout:
-copier copy /path/to/cpp-template ~/Code/my-project
+# Straight from GitHub (recommended):
+copier copy gh:josuablejeru/cpp-template ~/Code/my-project
 
-# Or straight from the Git remote:
-copier copy gh:josublejeru/cpp-template ~/Code/my-project
+# Equivalently, the full URL:
+copier copy https://github.com/josuablejeru/cpp-template.git ~/Code/my-project
+
+# Or from a local checkout:
+copier copy /path/to/cpp-template ~/Code/my-project
 ```
 
 Copier will ask for the project name, namespace, C++ standard, and author info.
