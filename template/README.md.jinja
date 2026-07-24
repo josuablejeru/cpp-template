@@ -22,14 +22,24 @@ is enforced.
 
 ## Requirements
 
-- A recent **Clang** (the presets build with `clang`/`clang++` from your `PATH`,
-  which keeps the compile database compatible with `clang-tidy`)
-- CMake ≥ 3.28 and Ninja
-- [pre-commit](https://pre-commit.com/), `clang-format`, `clang-tidy`
+These tools are assumed to already exist on the host:
 
-> On macOS, install a full LLVM (`brew install llvm`) and put it on your `PATH`
-> so `clang`, `clang-tidy` and friends all come from the same toolchain. It is
-> keg-only, so add `$(brew --prefix llvm)/bin` — e.g. in fish:
+| Tool | Minimum | Used for |
+| --- | --- | --- |
+| `clang` / `clang++` | 18+{% if use_modules %} (module build tested on Clang 22){% endif %} | Compiler. The presets build with `clang`/`clang++` from your `PATH`, which keeps `compile_commands.json` compatible with `clang-tidy`. The code uses `std::print` / `std::format`. |
+| `cmake` | 3.28 | Build system{% if use_modules %} (C++ module support via `FILE_SET CXX_MODULES` needs ≥ 3.28){% endif %}. |
+| `ninja` | 1.11 | Generator used by every preset. |
+| `git` | any | `FetchContent` clones GoogleTest; also runs the hooks. |
+| `python3` + [`pre-commit`](https://pre-commit.com/) | 3.9 / 3.5 | Formatting and hygiene hooks. |
+| `clang-format` | 18+ | Code formatting (pre-commit hook + manual). |
+| `clang-tidy` | 18+ | Static analysis. |
+
+Not required on the host: **GoogleTest** is fetched and built automatically by
+CMake on first configure (needs network access that one time).
+
+> Install `clang`, `clang-format` and `clang-tidy` from the **same** LLVM release
+> so the compile database stays consistent. On macOS: `brew install llvm`, then
+> put it on your `PATH` (it is keg-only) — e.g. in fish:
 > `fish_add_path (brew --prefix llvm)/bin`.
 
 ## Build & run
