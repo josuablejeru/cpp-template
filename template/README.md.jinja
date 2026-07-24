@@ -1,0 +1,73 @@
+# {{ project_name }}
+
+{{ description }}
+
+A C++{{ cpp_standard }} project. Compiler extensions are disabled and the standard
+is enforced.
+
+## Layout
+
+```
+.
+├── app/       Executable entry point (thin wrapper over the library)
+{% if use_modules -%}
+├── src/       Core library — a C++ module ({{ cpp_namespace }}, in greeter.cppm)
+{%- else -%}
+├── src/       Core library implementation
+├── include/   Public headers ({{ cpp_namespace }}/…)
+{%- endif %}
+├── tests/     GoogleTest unit tests
+└── cmake/     Reusable CMake modules (warnings, sanitizers)
+```
+
+## Requirements
+
+- A recent **Clang** (the presets build with `clang`/`clang++` from your `PATH`,
+  which keeps the compile database compatible with `clang-tidy`)
+- CMake ≥ 3.28 and Ninja
+- [pre-commit](https://pre-commit.com/), `clang-format`, `clang-tidy`
+
+> On macOS, install a full LLVM (`brew install llvm`) and put it on your `PATH`
+> so `clang`, `clang-tidy` and friends all come from the same toolchain. It is
+> keg-only, so add `$(brew --prefix llvm)/bin` — e.g. in fish:
+> `fish_add_path (brew --prefix llvm)/bin`.
+
+## Build & run
+
+```sh
+cmake --preset debug        # configure (also: release, asan)
+cmake --build --preset debug
+./build/debug/app/{{ project_slug }}         # run the executable
+```
+
+## Test
+
+```sh
+ctest --preset debug        # or: ctest --preset asan
+```
+
+## Sanitizers
+
+```sh
+cmake --preset asan
+cmake --build --preset asan
+ctest --preset asan
+```
+
+## Formatting & linting
+
+```sh
+pre-commit install                    # once per clone
+pre-commit run --all-files            # format + basic checks
+{% if use_modules -%}
+cmake --build --preset debug          # build first — clang-tidy needs the module BMIs
+clang-tidy -p build/debug src/greeter.cppm  # deeper static analysis
+{%- else -%}
+clang-tidy -p build/debug src/greeter.cpp   # deeper static analysis
+{%- endif %}
+```
+
+## Adding a dependency
+
+Dependencies are fetched by CMake via `FetchContent`, pinned to an exact commit.
+See `tests/CMakeLists.txt` for the GoogleTest example and mirror that pattern.

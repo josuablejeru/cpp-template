@@ -1,0 +1,57 @@
+cmake_minimum_required(VERSION 3.28)
+
+project(
+  {{ project_slug }}
+  VERSION 0.1.0
+  DESCRIPTION "{{ description }}"
+  LANGUAGES CXX)
+
+# --- Global language settings ------------------------------------------------
+# Force the standard, require it, and disable compiler-specific extensions so
+# builds are portable and predictable across toolchains.
+set(CMAKE_CXX_STANDARD {{ cpp_standard }})
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Export compile_commands.json for clang-tidy, clangd and other tooling.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+{% if use_modules -%}
+# The core library ships as a C++ module, so keep module dependency scanning on.
+# Note: clang-tidy must run *after* a build in this mode (it needs the compiled
+# module interfaces), which the pre-commit workflow already does.
+set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+{%- else -%}
+# No C++ modules in use. Turning module scanning off keeps a `@…modmap` flag out
+# of the compile commands (which clang-tidy can't parse without a prior build)
+# and skips an unnecessary build step.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+{%- endif %}
+
+# Default to Debug for a fresh experiment if no build type is given.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE
+      Debug
+      CACHE STRING "Build type" FORCE)
+endif()
+
+# Only the top-level project drives tooling like testing and sanitizers.
+if(PROJECT_IS_TOP_LEVEL)
+  include(CTest)
+endif()
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(CompilerWarnings)
+include(Sanitizers)
+
+# --- Options -----------------------------------------------------------------
+option({{ project_slug | upper | replace('-', '_') }}_BUILD_TESTS "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
+
+# --- Targets -----------------------------------------------------------------
+add_subdirectory(src)
+add_subdirectory(app)
+
+if({{ project_slug | upper | replace('-', '_') }}_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

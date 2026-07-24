@@ -1,0 +1,20 @@
+# Core library — the reusable heart of the project. The app and tests both
+# link against this so logic stays out of main().
+{% if use_modules -%}
+add_library({{ project_slug }})
+add_library({{ project_slug }}::{{ project_slug }} ALIAS {{ project_slug }})
+
+# The module interface is a PUBLIC file set so consumers (app, tests) can
+# `import {{ cpp_namespace }};` and pick up the compiled interface.
+target_sources({{ project_slug }} PUBLIC FILE_SET CXX_MODULES FILES greeter.cppm)
+{%- else -%}
+add_library({{ project_slug }} STATIC greeter.cpp)
+add_library({{ project_slug }}::{{ project_slug }} ALIAS {{ project_slug }})
+
+target_include_directories(
+  {{ project_slug }} PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+                          $<INSTALL_INTERFACE:include>)
+{%- endif %}
+
+add_target_warnings({{ project_slug }})
+add_target_sanitizers({{ project_slug }})

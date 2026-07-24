@@ -1,0 +1,12 @@
+#include <print>
+#include <string>
+{% if use_modules %}
+import {{ cpp_namespace }};
+{% else %}
+#include "{{ cpp_namespace }}/greeter.hpp"
+{% endif %}
+int main(int argc, char** argv) {
+  const std::string name = argc > 1 ? argv[1] : "world";
+  std::println("{}", {{ cpp_namespace }}::greet(name));
+  return 0;
+}

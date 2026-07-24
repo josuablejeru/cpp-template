@@ -1,0 +1,21 @@
+{% if use_modules -%}
+#include <gtest/gtest.h>
+
+import {{ cpp_namespace }};
+{%- else -%}
+#include "{{ cpp_namespace }}/greeter.hpp"
+
+#include <gtest/gtest.h>
+{%- endif %}
+
+namespace {
+
+TEST(GreeterTest, GreetsByName) {
+  EXPECT_EQ({{ cpp_namespace }}::greet("Josua"), "Hello, Josua!");
+}
+
+TEST(GreeterTest, GreetsEmptyName) {
+  EXPECT_EQ({{ cpp_namespace }}::greet(""), "Hello, !");
+}
+
+}  // namespace

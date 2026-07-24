@@ -1,0 +1,11 @@
+#include "{{ cpp_namespace }}/greeter.hpp"
+
+#include <format>
+
+namespace {{ cpp_namespace }} {
+
+std::string greet(std::string_view name) {
+  return std::format("Hello, {}!", name);
+}
+
+}  // namespace {{ cpp_namespace }}

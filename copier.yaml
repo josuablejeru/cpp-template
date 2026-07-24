@@ -1,0 +1,58 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+
+# Files that should never be rendered as Jinja templates (kept verbatim).
+_exclude:
+  - "copier.yaml"
+  - "~*"
+  - "*.pyc"
+  - "__pycache__"
+  - ".git"
+  - ".DS_Store"
+
+# ---------------------------------------------------------------------------
+# Questions
+# ---------------------------------------------------------------------------
+project_name:
+  type: str
+  help: What is the human-readable name of the project?
+
+project_slug:
+  type: str
+  help: Slug used for the CMake project, targets and directories (kebab-case).
+  default: "{{ project_name | lower | replace(' ', '-') | replace('_', '-') }}"
+
+cpp_namespace:
+  type: str
+  help: Top-level C++ namespace (snake_case).
+  default: "{{ project_slug | lower | replace('-', '_') }}"
+
+cpp_standard:
+  type: str
+  help: Which C++ standard to force?
+  choices:
+    - "26"
+    - "23"
+    - "20"
+  default: "26"
+
+use_modules:
+  type: bool
+  help: Structure the core library as a C++ module? (needs C++20 or newer)
+  # Default on when the chosen standard supports modules, off otherwise.
+  default: "{{ 'true' if cpp_standard | int >= 20 else 'false' }}"
+
+description:
+  type: str
+  help: One-line description of the project.
+  default: "A C++{{ cpp_standard }} project."
+
+author_name:
+  type: str
+  help: Author name.
+  default: "Josua Blejeru"
+
+author_email:
+  type: str
+  help: Author email.
+  default: "josua.blejeru@gmail.com"

@@ -1,0 +1,16 @@
+module;
+
+#include <format>
+#include <string>
+#include <string_view>
+
+export module {{ cpp_namespace }};
+
+export namespace {{ cpp_namespace }} {
+
+// Returns a friendly greeting for the given name.
+[[nodiscard]] std::string greet(std::string_view name) {
+  return std::format("Hello, {}!", name);
+}
+
+}  // namespace {{ cpp_namespace }}

@@ -1,0 +1,11 @@
+#pragma once
+
+#include <string>
+#include <string_view>
+
+namespace {{ cpp_namespace }} {
+
+// Returns a friendly greeting for the given name.
+[[nodiscard]] std::string greet(std::string_view name);
+
+}  // namespace {{ cpp_namespace }}

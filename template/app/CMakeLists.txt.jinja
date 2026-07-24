@@ -1,0 +1,8 @@
+# Thin executable that wires the core library to a command-line entry point.
+add_executable({{ project_slug }}_app main.cpp)
+set_target_properties({{ project_slug }}_app PROPERTIES OUTPUT_NAME {{ project_slug }})
+
+target_link_libraries({{ project_slug }}_app PRIVATE {{ project_slug }}::{{ project_slug }})
+
+add_target_warnings({{ project_slug }}_app)
+add_target_sanitizers({{ project_slug }}_app)
