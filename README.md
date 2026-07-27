@@ -1,6 +1,8 @@
 # cpp-template
 
-A personal [Copier](https://copier.readthedocs.io/) template for spinning up
+[![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-orange.json)](https://github.com/copier-org/copier)
+
+A personal template for spinning up
 modern C++ projects that are ready for quick experiments but can grow into
 something real.
 

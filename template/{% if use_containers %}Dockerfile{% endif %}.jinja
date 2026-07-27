@@ -1,0 +1,37 @@
+# Debian trixie ships clang 19, cmake 3.31 and ninja 1.12 — new enough for
+# C++{{ cpp_standard }}{% if use_modules %}, C++ module scanning{% endif %} and this project's presets.
+FROM debian:trixie-slim AS builder
+
+# Keep downloaded .debs so the cache mounts below actually persist them.
+RUN rm -f /etc/apt/apt.conf.d/docker-clean \
+ && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' \
+      > /etc/apt/apt.conf.d/keep-cache
+
+# clang/cmake/ninja to build; g++ provides the static libstdc++ / libc archives
+# used for the fully static link below. The BuildKit cache mounts make repeated
+# builds resume instead of re-downloading the toolchain (helpful on slow mirrors).
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && apt-get install --no-install-recommends -y \
+      clang \
+      cmake \
+      ninja-build \
+      g++
+
+WORKDIR /src
+COPY . .
+
+# Build only the executable, statically linked, so the result can run on an
+# empty image. Tests (and the GoogleTest download) are skipped in the image.
+RUN cmake --preset release \
+      -D{{ project_slug | upper | replace('-', '_') }}_BUILD_TESTS=OFF \
+      -DCMAKE_EXE_LINKER_FLAGS="-static" \
+ && cmake --build --preset release --target {{ project_slug }}_app
+
+# ---- Runtime stage -----------------------------------------------------------
+# Static binary needs no OS, so ship it alone on `scratch`.
+FROM scratch
+
+COPY --from=builder /src/build/release/app/{{ project_slug }} /{{ project_slug }}
+
+ENTRYPOINT ["/{{ project_slug }}"]

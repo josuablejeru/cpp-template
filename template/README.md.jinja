@@ -77,6 +77,19 @@ clang-tidy -p build/debug src/greeter.cpp   # deeper static analysis
 {%- endif %}
 ```
 
+{% if use_containers -%}
+## Container
+
+A multi-stage `Dockerfile` builds the app in Debian trixie (clang 19, cmake
+3.31) and ships a statically linked binary on a `scratch` image — nothing else
+in it. Docker is the only host requirement; the toolchain lives in the image.
+
+```sh
+docker build -t {{ project_slug }} .
+docker run --rm {{ project_slug }}
+```
+
+{% endif -%}
 ## Adding a dependency
 
 Dependencies are fetched by CMake via `FetchContent`, pinned to an exact commit.

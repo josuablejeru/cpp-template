@@ -1,0 +1,9 @@
+# Keep the build context small and reproducible.
+build/
+out/
+cmake-build-*/
+.git/
+.cache/
+.venv/
+compile_commands.json
+.DS_Store
