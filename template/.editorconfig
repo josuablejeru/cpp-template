@@ -1,0 +1,41 @@
+# EditorConfig — https://editorconfig.org
+# Editor-level whitespace defaults. Values that overlap with .clang-format
+# (indent, line length, trailing whitespace, final newline) are kept identical
+# on purpose so the two never disagree. clang-format remains the source of
+# truth for actual code formatting.
+root = true
+
+# Defaults for every file.
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# C / C++ sources and headers — matches .clang-format (Google, IndentWidth 2,
+# ColumnLimit 100).
+[*.{c,cc,cpp,cxx,cppm,ixx,h,hh,hpp,hxx,inl}]
+indent_size = 2
+max_line_length = 100
+
+# CMake — matches cmake-format's 2-space default (see .pre-commit-config.yaml).
+[{CMakeLists.txt,*.cmake}]
+indent_size = 2
+
+# YAML requires spaces; two is conventional.
+[*.{yml,yaml}]
+indent_size = 2
+
+# JSON (e.g. CMakePresets.json).
+[*.json]
+indent_size = 2
+
+# Markdown: trailing whitespace is significant (two spaces = hard line break).
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles require real tabs.
+[Makefile]
+indent_style = tab
