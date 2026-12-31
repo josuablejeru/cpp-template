@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.28)
 
+# Refuse in-source builds: they scatter Makefiles, CMakeFiles/, _deps/ etc.
+# across the source tree. Checked before project() so no compiler detection runs.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+  message(
+    FATAL_ERROR
+      "In-source builds are not allowed. Use a preset instead:\n"
+      "  cmake --preset debug && cmake --build --preset debug\n"
+      "Then remove the leftovers of this attempt:\n"
+      "  rm -rf CMakeCache.txt CMakeFiles")
+endif()
+
 project(
   {{ project_slug }}
   VERSION 0.1.0
