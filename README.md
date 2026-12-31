@@ -29,16 +29,20 @@ something real.
 
 ```sh
 # Straight from GitHub (recommended):
-copier copy gh:josuablejeru/cpp-template ~/Code/my-project
+copier copy --trust gh:josuablejeru/cpp-template ~/Code/my-project
 
 # Equivalently, the full URL:
-copier copy https://github.com/josuablejeru/cpp-template.git ~/Code/my-project
+copier copy --trust https://github.com/josuablejeru/cpp-template.git ~/Code/my-project
 
 # Or from a local checkout:
-copier copy /path/to/cpp-template ~/Code/my-project
+copier copy --trust /path/to/cpp-template ~/Code/my-project
 ```
 
 Copier will ask for the project name, namespace, C++ standard, and author info.
+
+`--trust` lets the template run its post-generation task: `git init` plus an
+initial commit (which `copier update` relies on). To skip the flag, add the
+template to `trust:` in Copier's `settings.yml`.
 
 ## Update an existing project
 

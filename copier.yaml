@@ -61,3 +61,12 @@ author_email:
   type: str
   help: Author email.
   default: "josua@blejeru.com"
+
+# ---------------------------------------------------------------------------
+# Post-generation tasks (need `--trust`, or the template listed under `trust:`
+# in Copier's settings.yml). Only on first copy, never on `copier update`.
+# `copier update` needs a git repo with a clean tree, hence the initial commit.
+# ---------------------------------------------------------------------------
+_tasks:
+  - command: git init -b main && git add -A && git commit -qm "Initial commit from cpp-template"
+    when: "{{ _copier_operation == 'copy' }}"
