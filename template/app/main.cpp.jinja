@@ -1,4 +1,14 @@
+{%- set has_print = (cpp_standard | default('26')) | int >= 23 -%}
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
+{%- if has_print %}
 #include <print>
+{%- else %}
+#include <format>
+#include <iostream>
+{%- endif %}
+#include <span>
 #include <string>
 {% if use_modules %}
 import {{ cpp_namespace }};
@@ -6,7 +16,25 @@ import {{ cpp_namespace }};
 #include "{{ cpp_namespace }}/greeter.hpp"
 {% endif %}
 int main(int argc, char** argv) {
-  const std::string name = argc > 1 ? argv[1] : "world";
-  std::println("{}", {{ cpp_namespace }}::greet(name));
-  return 0;
+  try {
+    // std::span gives bounds-aware access to argv instead of pointer arithmetic.
+    const std::span args(argv, static_cast<std::size_t>(argc));
+    const std::string name = args.size() > 1 ? args[1] : "world";
+{%- if has_print %}
+    std::println("{}", {{ cpp_namespace }}::greet(name));
+{%- else %}
+    // std::println needs C++23; C++20 combines std::format with iostreams.
+    std::cout << std::format("{}\n", {{ cpp_namespace }}::greet(name));
+{%- endif %}
+  } catch (const std::exception& e) {
+    // C stdio cannot throw, so nothing escapes main.
+    std::fputs("error: ", stderr);
+    std::fputs(e.what(), stderr);
+    std::fputs("\n", stderr);
+    return EXIT_FAILURE;
+  } catch (...) {
+    std::fputs("error: unknown exception\n", stderr);
+    return EXIT_FAILURE;
+  }
+  return EXIT_SUCCESS;
 }
