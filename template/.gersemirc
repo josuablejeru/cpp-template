@@ -1,0 +1,6 @@
+# gersemi — CMake formatter (run via pre-commit). Kept in line with
+# .editorconfig and .clang-format: 2-space indent, 100 columns.
+indent: 2
+line_length: 100
+# Teach gersemi the signatures of our own helper functions.
+definitions: [cmake]

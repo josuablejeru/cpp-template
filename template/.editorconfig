@@ -20,7 +20,7 @@ indent_size = 2
 indent_size = 2
 max_line_length = 100
 
-# CMake — matches cmake-format's 2-space default (see .pre-commit-config.yaml).
+# CMake — matches gersemi's formatting (see .pre-commit-config.yaml).
 [{CMakeLists.txt,*.cmake}]
 indent_size = 2
 
