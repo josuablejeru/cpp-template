@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Formatting + hygiene via the pinned hooks in .pre-commit-config.yaml, so CI
+  # uses exactly the clang-format version pinned there.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run pre-commit run --all-files --show-diff-on-failure
+
+  # Same toolchain as the Dockerfile (Debian trixie: clang 19, cmake 3.31).
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    steps:
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install --no-install-recommends -y \
+            ca-certificates git clang clang-tidy cmake ninja-build
+      - uses: actions/checkout@v7
+      - run: cmake --preset debug
+      - run: cmake --build --preset debug
+      - run: ctest --preset debug
+      # Findings are reported as warnings and never fail the job.
+      - run: cmake --build --preset debug --target tidy

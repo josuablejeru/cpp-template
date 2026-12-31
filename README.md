@@ -17,8 +17,12 @@ something real.
 - **Library + executable + tests** layout so logic never lives in `main()`
 - **GoogleTest** wired up with `gtest_discover_tests`
 - **CMakePresets.json** — `debug`, `release`, and an `asan` (ASan/UBSan) preset
-- **clang-format** + **clang-tidy** configs
-- **pre-commit** hooks for formatting and basic hygiene
+- **clang-format**, **clang-tidy** and **gersemi** (CMake) configs, plus `.editorconfig`
+- **`format` / `format-check` / `tidy`** CMake targets
+- **`.clangd`** wired to the debug preset's compile database for editor diagnostics
+- **pre-commit** hooks for formatting and basic hygiene, with pinned tool versions
+- **GitHub Actions** CI (`use_ci`) — pre-commit lint job + build/test/clang-tidy job
+- **In-source builds blocked** — everything goes to `build/<preset>/`
 - Strict, per-target warning flags for Clang and GCC
 
 ## Requirements
@@ -63,5 +67,5 @@ copier update
     ├── CMakeLists.txt.jinja
     ├── CMakePresets.json.jinja
     ├── app/  src/  include/  tests/  cmake/
-    └── .clang-format  .clang-tidy  .pre-commit-config.yaml.jinja
+    └── .clang-format  .clang-tidy  .clangd  .gersemirc  .editorconfig  .pre-commit-config.yaml.jinja
 ```

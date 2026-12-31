@@ -47,6 +47,11 @@ use_containers:
   help: Containerize the Project
   default: true
 
+use_ci:
+  type: bool
+  help: Add a GitHub Actions workflow (build, test, format and lint checks)?
+  default: true
+
 description:
   type: str
   help: One-line description of the project.

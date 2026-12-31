@@ -67,16 +67,32 @@ ctest --preset asan
 ## Formatting & linting
 
 ```sh
-pre-commit install                    # once per clone
-pre-commit run --all-files            # format + basic checks
-{% if use_modules -%}
-cmake --build --preset debug          # build first — clang-tidy needs the module BMIs
-clang-tidy -p build/debug src/greeter.cppm  # deeper static analysis
-{%- else -%}
-clang-tidy -p build/debug src/greeter.cpp   # deeper static analysis
-{%- endif %}
+cmake --build --preset debug --target format        # clang-format, in place
+cmake --build --preset debug --target format-check  # fail on unformatted code
+cmake --build --preset debug --target tidy          # clang-tidy (builds first, warnings only)
+
+pre-commit install                                  # once per clone
+pre-commit run --all-files                          # clang-format, gersemi (CMake), hygiene
 ```
 
+Formatting rules live in `.clang-format` (C++), `.gersemirc` (CMake) and
+`.editorconfig` (everything else, editor-side). clang-tidy checks are in
+`.clang-tidy`. The pre-commit hooks pin exact tool versions so every machine
+formats identically; keep your local `clang-format` on the same major version.
+
+`.clangd` points clangd (vim, VS Code, …) at `build/debug`, so run
+`cmake --preset debug` once and editor diagnostics include clang-tidy findings.
+
+{% if use_ci -%}
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests:
+
+- **lint** — `pre-commit run --all-files` (fails on any formatting change)
+- **build** — configure, build, test and clang-tidy in Debian trixie, the same
+  toolchain as the `Dockerfile`; clang-tidy findings are reported, not fatal
+
+{% endif -%}
 {% if use_containers -%}
 ## Container
 
