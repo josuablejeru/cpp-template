@@ -5,17 +5,22 @@ cmake_minimum_required(VERSION 3.28)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
   message(
     FATAL_ERROR
-      "In-source builds are not allowed. Use a preset instead:\n"
-      "  cmake --preset debug && cmake --build --preset debug\n"
-      "Then remove the leftovers of this attempt:\n"
-      "  rm -rf CMakeCache.txt CMakeFiles")
+    "In-source builds are not allowed. Use a preset instead:\n"
+    "  cmake --preset debug && cmake --build --preset debug\n"
+    "Then remove the leftovers of this attempt:\n"
+    "  rm -rf CMakeCache.txt CMakeFiles"
+  )
 endif()
 
+# Layout depends on the project name/description length, so gersemi leaves it alone.
+# gersemi: off
 project(
   {{ project_slug }}
   VERSION 0.1.0
   DESCRIPTION "{{ description }}"
-  LANGUAGES CXX)
+  LANGUAGES CXX
+)
+# gersemi: on
 
 # --- Global language settings ------------------------------------------------
 # Force the standard, require it, and disable compiler-specific extensions so
@@ -41,9 +46,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # Default to Debug for a fresh experiment if no build type is given.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  set(CMAKE_BUILD_TYPE
-      Debug
-      CACHE STRING "Build type" FORCE)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 
 # Only the top-level project drives tooling like testing and sanitizers.
@@ -65,4 +68,10 @@ add_subdirectory(app)
 if({{ project_slug | upper | replace('-', '_') }}_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+# --- Tooling -----------------------------------------------------------------
+# format / format-check / tidy targets (see cmake/Tooling.cmake).
+if(PROJECT_IS_TOP_LEVEL)
+  include(Tooling)
 endif()
