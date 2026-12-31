@@ -1,0 +1,8 @@
+# clangd (vim/neovim, VS Code, …): use the debug preset's compile database so
+# diagnostics, completion and clang-tidy findings match the real build.
+# Run `cmake --preset debug` once to generate it.
+CompileFlags:
+  CompilationDatabase: build/debug
+Diagnostics:
+  ClangTidy:
+    FastCheckFilter: None
